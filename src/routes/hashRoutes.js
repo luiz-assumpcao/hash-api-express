@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { hashValue, hashEmail, verifyHash } from '../services/hashService.js';
-import validateEmailFormat from '../middleware/validateEmailFormat.js';
+import { isValidEmail } from '../validators/emailValidator.js';
 
 const router = Router();
 
@@ -20,8 +20,20 @@ router.post('/raw', (req, res) => {
     });
 });
 
-router.post('/email', validateEmailFormat, (req, res) => {
+router.post('/email', (req, res) => {
     const { email } = req.body;
+
+    if (!email) {
+        return res.status(400).json({
+            error: "The 'email' field is required."
+        });
+    }
+
+    if (!isValidEmail(email)) {
+        return res.status(400).json({
+            error: 'The provided value is not a valid email address.'
+        });
+    }
 
     const hash = hashEmail(email);
 
