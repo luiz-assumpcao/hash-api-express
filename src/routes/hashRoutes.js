@@ -4,6 +4,7 @@ import { isValidEmail } from '../validators/emailValidator.js';
 
 const router = Router();
 
+// No format validation by design: this endpoint hashes any raw value as-is.
 router.post('/raw', (req, res) => {
     const { value } = req.body;
 
@@ -42,6 +43,8 @@ router.post('/email', (req, res) => {
     });
 });
 
+// Generic by design: compares a raw value against a hash, with no
+// assumption about the original data's format.
 router.post('/verify', (req, res) => {
     const { value, hash } = req.body;
 

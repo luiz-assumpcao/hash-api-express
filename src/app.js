@@ -11,6 +11,8 @@ const app = express();
 
 app.use(express.json());
 
+// requestLogger runs before authMiddleware so failed auth attempts are
+// still logged, not just successful requests.
 app.use(requestLogger);
 app.use(authMiddleware);
 
