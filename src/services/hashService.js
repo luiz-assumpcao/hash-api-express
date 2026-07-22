@@ -1,13 +1,17 @@
 import crypto from 'crypto';
 
+export function hashValue(value) {
+    return crypto.createHash('sha256').update(value).digest('hex');
+}
+
 export function hashEmail(email) {
     const normalizedEmail = email.trim().toLowerCase();
 
-    return crypto.createHash('sha256').update(normalizedEmail).digest('hex');
+    return hashValue(normalizedEmail);
 }
 
-export function verifyEmailHash(email, hash) {
-    const calculatedHash = hashEmail(email);
+export function verifyHash(value, hash) {
+    const calculatedHash = hashValue(value);
 
     return calculatedHash === hash.trim().toLowerCase();
 }

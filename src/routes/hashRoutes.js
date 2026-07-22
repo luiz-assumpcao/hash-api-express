@@ -1,11 +1,28 @@
 import { Router } from 'express';
-import { hashEmail, verifyEmailHash } from '../services/hashService.js';
+import { hashValue, hashEmail, verifyHash } from '../services/hashService.js';
 import validateEmailFormat from '../middleware/validateEmailFormat.js';
 
 const router = Router();
 
-router.post('/', validateEmailFormat, (req, res) => {
+router.post('/raw', (req, res) => {
+    const { value } = req.body;
+
+    if (!value) {
+        return res.status(400).json({
+            error: "The 'value' field is required."
+        });
+    }
+
+    const hash = hashValue(value);
+
+    res.json({
+        hash
+    });
+});
+
+router.post('/email', validateEmailFormat, (req, res) => {
     const { email } = req.body;
+
     const hash = hashEmail(email);
 
     res.json({
@@ -13,16 +30,16 @@ router.post('/', validateEmailFormat, (req, res) => {
     });
 });
 
-router.post('/verify', validateEmailFormat, (req, res) => {
-    const { email, hash } = req.body;
+router.post('/verify', (req, res) => {
+    const { value, hash } = req.body;
 
-    if (!hash) {
+    if (!value || !hash) {
         return res.status(400).json({
-            error: "The 'hash' field is required."
+            error: "The 'value' and 'hash' fields are required."
         });
     }
 
-    const match = verifyEmailHash(email, hash);
+    const match = verifyHash(value, hash);
 
     res.json({
         match
